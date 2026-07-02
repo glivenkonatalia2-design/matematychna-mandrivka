@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Острів Звичайних Дробів — квест, 6 клас (Істер)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800&family=Manrope:wght@400;500;700;800&family=JetBrains+Mono:wght@600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy-deep:#0B2E3D; --navy-mid:#123B4E;
+    --parchment:#F1E4C4; --parchment-dark:#E4D2A4; --ink:#1C2A2E;
+    --gold:#D9A62E; --gold-dark:#B4831C;
+    --coral:#C1442D; --coral-dark:#9A331F;
+    --teal:#2E7A6B; --teal-light:#4FA893;
+    --ok:#2E7A4F; --err:#B4392A;
+    --shadow: 0 10px 30px rgba(11,46,61,.35);
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  @media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto;} *{animation-duration:.001ms !important; transition-duration:.001ms !important;} }
+  body{
+    margin:0; font-family:'Manrope',sans-serif;
+    background:
+      radial-gradient(1200px 600px at 10% -10%, #163f52 0%, transparent 60%),
+      radial-gradient(1000px 500px at 100% 0%, #0e3444 0%, transparent 55%),
+      var(--navy-deep);
+    color:var(--parchment); line-height:1.55;
+  }
+  h1,h2,h3,.display{ font-family:'Unbounded',sans-serif; }
+  a{color:inherit;}
+
+  .topbar{
+    position:sticky; top:0; z-index:50; display:flex; align-items:center; justify-content:space-between;
+    gap:12px; flex-wrap:wrap; padding:14px 22px; background:rgba(11,46,61,.92);
+    backdrop-filter: blur(6px); border-bottom:1px solid rgba(217,166,46,.25);
+  }
+  .brand{display:flex; align-items:center; gap:10px;}
+  .brand .compass{font-size:26px;}
+  .brand-text{display:flex; flex-direction:column; line-height:1.15;}
+  .brand-text b{font-family:'Unbounded',sans-serif; font-size:15px; letter-spacing:.02em;}
+  .brand-text span{font-size:12px; color:#B9CDD4;}
+  .top-controls{display:flex; align-items:center; gap:10px;}
+  #score-badge{
+    font-family:'JetBrains Mono',monospace; font-weight:700; background:var(--navy-mid);
+    border:1px solid var(--gold); color:var(--gold); padding:6px 12px; border-radius:999px; font-size:14px;
+  }
+  #mode-toggle{
+    cursor:pointer; border:none; border-radius:999px; padding:9px 16px; font-weight:700; font-size:13.5px;
+    background:var(--coral); color:#fff; transition:transform .15s ease, background .2s ease;
+  }
+  #mode-toggle:hover{ background:var(--coral-dark); transform:translateY(-1px); }
+  #mode-toggle:focus-visible, .option-btn:focus-visible, .check-btn:focus-visible, .node:focus-visible{
+    outline:3px solid var(--gold); outline-offset:2px;
+  }
+  .backlink{ font-size:12.5px; color:#8FB0BA; }
+  .backlink:hover{ color:var(--gold); }
+
+  .hero{ padding:52px 22px 30px; max-width:880px; margin:0 auto; text-align:center; }
+  .hero .eyebrow{
+    display:inline-block; font-family:'JetBrains Mono',monospace; font-size:12.5px; letter-spacing:.14em;
+    text-transform:uppercase; color:var(--gold); border:1px solid rgba(217,166,46,.5);
+    padding:5px 12px; border-radius:999px; margin-bottom:18px;
+  }
+  .hero h1{ font-size:clamp(28px,5vw,44px); margin:0 0 14px; color:#fff; line-height:1.15;}
+  .hero h1 em{ font-style:normal; color:var(--gold);}
+  .hero p{ font-size:16px; color:#CBDDE2; max-width:620px; margin:0 auto 10px;}
+  .credit-line{ font-size:12.5px; color:#8FB0BA; }
+  .cta-row{display:flex; gap:12px; justify-content:center; flex-wrap:wrap; margin-top:20px;}
+  .btn-primary{
+    background:var(--gold); color:var(--navy-deep); font-weight:800; border:none; padding:13px 24px;
+    border-radius:10px; cursor:pointer; font-size:15px; box-shadow:var(--shadow); transition:transform .15s ease;
+  }
+  .btn-primary:hover{ transform:translateY(-2px); }
+
+  .mapnav-wrap{ max-width:1000px; margin:0 auto; padding:0 22px 10px;}
+  .mapnav{
+    display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:0;
+    background:var(--navy-mid); border:1px solid rgba(217,166,46,.25); border-radius:16px; padding:16px 10px;
+  }
+  .node-wrap{display:flex; align-items:center;}
+  .node{
+    cursor:pointer; border:2px solid var(--gold-dark); background:var(--parchment); color:var(--navy-deep);
+    width:40px; height:40px; border-radius:50%; font-family:'JetBrains Mono',monospace; font-weight:700;
+    font-size:14px; display:flex; align-items:center; justify-content:center; transition:transform .15s ease, background .2s ease;
+  }
+  .node:hover{ background:var(--gold); transform:scale(1.08);}
+  .dash{ width:26px; height:0; border-top:3px dashed rgba(217,166,46,.55); margin:0 2px;}
+  @media (max-width:700px){ .dash{width:14px;} .node{width:34px; height:34px; font-size:12px;} }
+
+  main{ max-width:880px; margin:0 auto; padding:26px 22px 60px; }
+  .island{
+    scroll-margin-top:90px;
+    background: linear-gradient(180deg, var(--parchment) 0%, var(--parchment-dark) 100%);
+    color:var(--ink); border-radius:20px; padding:30px 26px 26px; margin-bottom:28px;
+    box-shadow:var(--shadow); border:1px solid #c9b071; position:relative;
+  }
+  .island::before{
+    content: attr(data-index); position:absolute; top:-16px; left:26px; background:var(--gold);
+    color:var(--navy-deep); font-family:'JetBrains Mono',monospace; font-weight:700; width:34px; height:34px;
+    border-radius:50%; display:flex; align-items:center; justify-content:center; border:3px solid var(--navy-deep);
+  }
+  .island-header{ margin-bottom:14px;}
+  .island-header .kicker{
+    font-family:'JetBrains Mono',monospace; font-size:12px; letter-spacing:.08em; text-transform:uppercase;
+    color:var(--teal); font-weight:700;
+  }
+  .island-header h2{ margin:4px 0 6px; font-size:22px; color:var(--navy-deep);}
+  .island-header .goal{ font-size:14.5px; color:#4a4030;}
+  .theory{
+    background:rgba(255,255,255,.45); border-left:4px solid var(--teal); padding:14px 16px;
+    border-radius:10px; font-size:14.5px; margin:14px 0 20px;
+  }
+  .theory b{ color:var(--teal-light) }
+
+  .task{ background:#fffaf0; border:1px solid #d8c48e; border-radius:12px; padding:16px; margin-bottom:14px; }
+  .task .q{ margin:0 0 10px; font-weight:700; font-size:15px; color:var(--navy-deep);}
+  .task details{ margin-bottom:10px; }
+  .task summary{ cursor:pointer; font-size:13px; color:var(--gold-dark); font-weight:700; }
+  .task .hint-text{ font-size:13px; color:#5a4d33; margin-top:6px;}
+
+  .options{ display:flex; gap:8px; flex-wrap:wrap; }
+  .option-btn{
+    cursor:pointer; border:2px solid var(--teal); background:#fff; color:var(--navy-deep); padding:9px 16px;
+    border-radius:8px; font-weight:700; font-size:14.5px; font-family:'JetBrains Mono',monospace;
+    transition:transform .12s ease, background .2s ease;
+  }
+  .option-btn:hover:not(:disabled){ background:#e6f4f0; }
+  .option-btn.correct{ background:var(--ok); border-color:var(--ok); color:#fff; }
+  .option-btn.wrong{ background:var(--err); border-color:var(--err); color:#fff; animation:shake .35s;}
+  .option-btn:disabled{ cursor:default; opacity:.85; }
+  @keyframes shake{ 0%,100%{transform:translateX(0);} 25%{transform:translateX(-5px);} 75%{transform:translateX(5px);} }
+
+  .answer-row{ display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+  .answer-field{
+    font-family:'JetBrains Mono',monospace; font-size:15px; padding:9px 12px; border-radius:8px;
+    border:2px solid var(--teal); width:150px;
+  }
+  .check-btn{
+    cursor:pointer; border:none; background:var(--coral); color:#fff; font-weight:700; padding:9px 18px;
+    border-radius:8px; font-size:14px;
+  }
+  .check-btn:hover:not(:disabled){ background:var(--coral-dark); }
+  .check-btn:disabled{ opacity:.6; cursor:default; }
+  .feedback{ margin-top:10px; font-weight:700; font-size:14px; min-height:18px; }
+  .feedback.correct{ color:var(--ok); }
+  .feedback.wrong{ color:var(--err); }
+  .fmt-hint{ font-size:12px; color:#7a6a3f; margin-top:6px; }
+
+  .progress-wrap{ max-width:880px; margin:0 auto; padding:0 22px; position:sticky; bottom:14px; z-index:40; }
+  .progress-bar{ background:var(--navy-mid); border:1px solid var(--gold); border-radius:999px; height:14px; overflow:hidden; box-shadow:var(--shadow); }
+  .progress-fill{ height:100%; width:0%; background:linear-gradient(90deg, var(--teal), var(--gold)); transition:width .4s ease; }
+  .treasure{
+    text-align:center; background:linear-gradient(180deg,#123B4E,#0B2E3D); border:2px dashed var(--gold);
+    border-radius:20px; padding:36px 20px; color:#fff;
+  }
+  .treasure h2{ color:var(--gold); font-size:24px; margin-bottom:6px;}
+  .treasure .rank{ font-size:19px; font-weight:700; margin:10px 0 4px;}
+  .treasure p{ color:#CBDDE2; font-size:14.5px; max-width:520px; margin:8px auto 0;}
+
+  #teacher-view{ color:#EAF2F2; }
+  .t-section{ background:var(--navy-mid); border:1px solid rgba(217,166,46,.3); border-radius:16px; padding:24px 22px; margin-bottom:22px; }
+  .t-section h2{ color:var(--gold); font-size:19px; margin-top:0;}
+  .t-section p, .t-section li{ font-size:14.5px; color:#CBDDE2; }
+  table{ width:100%; border-collapse:collapse; font-size:13.5px; margin-top:10px;}
+  th,td{ text-align:left; padding:8px 10px; border-bottom:1px solid rgba(217,166,46,.25); }
+  th{ color:var(--gold); font-family:'Unbounded',sans-serif; font-weight:500; font-size:12.5px; text-transform:uppercase; letter-spacing:.03em;}
+  td{ color:#DCE9EA; }
+  .pill{ display:inline-block; background:rgba(217,166,46,.15); border:1px solid var(--gold); color:var(--gold); font-size:12px; padding:2px 9px; border-radius:999px; margin-right:6px; }
+  .accordion{ border:1px solid rgba(217,166,46,.25); border-radius:10px; margin-bottom:8px; overflow:hidden;}
+  .accordion summary{ cursor:pointer; padding:12px 14px; font-weight:700; color:#fff; background:rgba(255,255,255,.03); font-size:14.5px;}
+  .accordion .acc-body{ padding:4px 16px 14px; font-size:14px; color:#CBDDE2;}
+
+  footer{ text-align:center; padding:26px 20px 40px; color:#7FA1AC; font-size:12.5px; }
+  footer b{ color:#B9CDD4; }
+  [hidden]{ display:none !important; }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="brand">
+    <span class="compass">🍰</span>
+    <div class="brand-text">
+      <b>Острів Звичайних Дробів</b>
+      <span>Математична Мандрівка · 6 клас · О. С. Істер</span>
+    </div>
+  </div>
+  <div class="top-controls">
+    <a class="backlink" href="index.html">← до мапи мандрівки</a>
+    <span id="score-badge">⭐ 0 / 16</span>
+    <button id="mode-toggle">👩‍🏫 Режим вчителя</button>
+  </div>
+</div>
+
+<div class="hero" id="student-view">
+  <span class="eyebrow">Розділ I · §3–§6</span>
+  <h1>Острів <em>Звичайних Дробів</em></h1>
+  <p>Тут ховаються чотири бухти: властивість дробу, спільний знаменник, дії з дробами різних знаменників і мішані числа. Пройди всі — і дріб стане твоїм найкращим другом.</p>
+  <p class="credit-line">За підручником «Математика. 6 клас», О. С. Істер, 2023 (НУШ) · Автор проєкту: Гливенко Наталія Степанівна</p>
+  <div class="cta-row">
+    <button class="btn-primary" onclick="document.getElementById('island-1').scrollIntoView({behavior:'smooth'})">⛵ Розпочати випробування</button>
+  </div>
+</div>
+
+<div class="mapnav-wrap" id="mapnav">
+  <nav class="mapnav" aria-label="Мапа острова">
+    <div class="node-wrap"><button class="node" data-target="1" title="Основна властивість дробу">1</button></div>
+    <div class="dash"></div>
+    <div class="node-wrap"><button class="node" data-target="2" title="НСЗ і порівняння дробів">2</button></div>
+    <div class="dash"></div>
+    <div class="node-wrap"><button class="node" data-target="3" title="Додавання і віднімання дробів">3</button></div>
+    <div class="dash"></div>
+    <div class="node-wrap"><button class="node" data-target="4" title="Мішані числа">4</button></div>
+  </nav>
+</div>
+
+<main id="main-student">
+
+  <!-- ISLAND 1 -->
+  <section class="island" id="island-1" data-index="1">
+    <div class="island-header">
+      <div class="kicker">Бухта 1 · §3</div>
+      <h2>⚙️ Основна властивість дробу</h2>
+      <div class="goal">Мета: скорочувати дроби і зводити їх до нового знаменника.</div>
+    </div>
+    <div class="theory">
+      <b>Основна властивість дробу:</b> якщо чисельник і знаменник дробу помножити або поділити на одне й те саме натуральне число, значення дробу не зміниться. <b>Скоротити дріб</b> — поділити чисельник і знаменник на їхній спільний дільник.
+    </div>
+
+    <div class="task" data-type="fraction" data-answer="2/3">
+      <p class="q">1. Скоротіть дріб: 8/12</p>
+      <div class="answer-row"><input class="answer-field" type="text" placeholder="напр., 3/4"><button class="check-btn">Перевірити</button></div>
+      <p class="fmt-hint">Формат: чисельник/знаменник, наприклад 3/4</p>
+      <div class="feedback"></div>
+    </div>
+
+    <div class="task" data-type="fraction" data-exact="true" data-answer="12/20">
+      <p class="q">2. Зведіть дріб 3/5 до знаменника 20.</p>
+      <details><summary>💡 Підказка</summary><div class="hint-text">На яке число треба помножити 5, щоб отримати 20? Помнож на нього і чисельник.</div></details>
+      <div class="answer-row"><input class="answer-field" type="text" placeholder="напр., 3/4"><button class="check-btn">Перевірити</button></div>
+      <div class="feedback"></div>
+    </div>
+
+    <div class="task" data-type="fraction" data-answer="1/3">
+      <p class="q">3. Скоротіть дріб: 15/45</p>
+      <div class="answer-row"><input class="answer-field" type="text" placeholder="напр., 3/4"><button class="check-btn">Перевірити</button></div>
+      <div class="feedback"></div>
+    </div>
+
+    <div class="task" data-type="input" data-answer="6" data-tolerance="0.001">
+      <p class="q">4. Яке число слід поставити замість зірочки, щоб дроби 2/7 і ★/21 були рівні?</p>
+      <div class="answer-row"><input class="answer-field" type="text" inputmode="decimal" placeholder="число"><button class="check-btn">Перевірити</button></div>
+      <div class="feedback"></div>
+    </div>
+  </section>
+
+  <!-- ISLAND 2 -->
+  <section class="island" id="island-2" data-index="2">
+    <div class="island-header">
+      <div class="kicker">Бухта 2 · §4</div>
+      <h2>⚖️ НСЗ і порівняння дробів</h2>
+      <div class="goal">Мета: знаходити найменший спільний знаменник і порівнювати дроби.</div>
+    </div>
+    <div class="theory">
+      <b>Найменший спільний знаменник (НСЗ)</b> двох дробів — найменше спільне кратне їхніх знаменників. Щоб порівняти дроби з різними знаменниками, зводимо їх до спільного знаменника, а тоді порівнюємо чисельники: більший чисельник — більший дріб.
+    </div>
+
+    <div class="task" data-type="input" data-answer="12" data-tolerance="0.001">
+      <p class="q">1. Знайдіть найменший спільний знаменник дробів 1/4 і 1/6.</p>
+      <div class="answer-row"><input class="answer-field" type="text" inputmode="decimal" placeholder="число"><button class="check-btn">Перевірити</button></div>
+      <div class="feedback"></div>
+    </div>
+
+    <div class="task" data-type="mcq" data-answer="&lt;">
+      <p class="q">2. Порівняйте: 3/4 … 5/6</p>
+      <div class="options">
+        <button class="option-btn" data-value="&gt;">&gt;</button>
+        <button class="option-btn" data-value="&lt;">&lt;</button>
+        <button class="option-btn" data-value="=">=</button>
+      </div>
+      <div class="feedback"></div>
+    </div>
+
+    <div class="task" data-type="mcq" data-answer="&gt;">
+      <p class="q">3. Порівняйте: 2/3 … 3/5</p>
+      <div class="options">
+        <button class="option-btn" data-value="&gt;">&gt;</button>
+        <button class="option-btn" data-value="&lt;">&lt;</button>
+        <button class="option-btn" data-value="=">=</button>
+      </div>
+      <div class="feedback"></div>
+    </div>
+
+    <div class="task" data-type="mcq" data-answer="3/4">
+      <p class="q">4. Яке з чисел найбільше?</p>
+      <div class="options">
+        <button class="option-btn" data-value="5/8">5/8</button>
+        <button class="option-btn" data-value="3/4">3/4</button>
+        <button class="option-btn" data-value="7/12">7/12</button>
+      </div>
+      <div class="feedback"></div>
+    </div>
+  </section>
+
+  <!-- ISLAND 3 -->
+  <section class="island" id="island-3" data-index="3">
+    <div class="island-header">
+      <div class="kicker">Бухта 3 · §5</div>
+      <h2>➕➖ Додавання і віднімання дробів</h2>
+      <div class="goal">Мета: додавати й віднімати дроби з різними знаменниками.</div>
+    </div>
+    <div class="theory">
+      Щоб додати або відняти дроби з різними знаменниками, спершу зводимо їх до спільного знаменника (найкраще — до НСЗ), а тоді додаємо чи віднімаємо чисельники, знаменник залишаємо без змін.
+    </div>
+
+    <div class="task" data-type="fraction" data-answer="5/12">
+      <p class="q">1. Обчисліть: 1/4 + 1/6</p>
+      <div class="answer-row"><input class="answer-field" type="text" placeholder="напр., 3/4"><button class="check-btn">Перевірити</button></div>
+      <p class="fmt-hint">Формат: чисельник/знаменник</p>
+      <div class="feedback"></div>
+    </div>
+
+    <div class="task" data-type="fraction" data-answer="1/2">
+      <p class="q">2. Обчисліть: 5/6 − 1/3</p>
+      <div class="answer-row"><input class="answer-field" type="text" placeholder="напр., 3/4"><button class="check-btn">Перевірити</button></div>
+      <div class="feedback"></div>
+    </div>
+
+    <div class="task" data-type="fraction" data-answer="7/12">
+      <p class="q">3. Обчисліть: 3/4 − 1/6</p>
+      <div class="answer-row"><input class="answer-field" type="text" placeholder="напр., 3/4"><button class="check-btn">Перевірити</button></div>
+      <div class="feedback"></div>
+    </div>
+
+    <div class="task" data-type="fraction" data-answer="7/12">
+      <p class="q">4. Марійка з'їла 1/3 торта, а Оля — 1/4 торта. Яку частину торта вони з'їли разом?</p>
+      <div class="answer-row"><input class="answer-field" type="text" placeholder="напр., 3/4"><button class="check-btn">Перевірити</button></div>
+      <div class="feedback"></div>
+    </div>
+  </section>
+
+  <!-- ISLAND 4 -->
+  <section class="island" id="island-4" data-index="4">
+    <div class="island-header">
+      <div class="kicker">Бухта 4 · §6</div>
+      <h2>🧺 Мішані числа</h2>
+      <div class="goal">Мета: додавати й віднімати мішані числа.</div>
+    </div>
+    <div class="theory">
+      <b>Мішане число</b> — це ціла частина і дріб разом (наприклад, 2 1/3). Щоб додати мішані числа, додаємо окремо цілі частини й окремо дробові. Щоб відняти, іноді доводиться "позичити" одиницю в цілої частини, перетворивши її на дріб.
+    </div>
+
+    <div class="task" data-type="fraction" data-answer="3 5/6">
+      <p class="q">1. Обчисліть: 2 1/3 + 1 1/2</p>
+      <div class="answer-row"><input class="answer-field" type="text" placeholder="напр., 2 1/3"><button class="check-btn">Перевірити</button></div>
+      <p class="fmt-hint">Формат мішаного числа: ціла частина, пробіл, дріб — напр. 2 1/3</p>
+      <div class="feedback"></div>
+    </div>
+
+    <div class="task" data-type="fraction" data-answer="2 4/5">
+      <p class="q">2. Обчисліть: 5 2/5 − 2 3/5</p>
+      <details><summary>💡 Підказка</summary><div class="hint-text">2/5 менше за 3/5, тож позич одиницю в цілої частини: 5 2/5 = 4 7/5.</div></details>
+      <div class="answer-row"><input class="answer-field" type="text" placeholder="напр., 2 1/3"><button class="check-btn">Перевірити</button></div>
+      <div class="feedback"></div>
+    </div>
+
+    <div class="task" data-type="fraction" data-answer="6">
+      <p class="q">3. Обчисліть: 3 1/4 + 2 3/4</p>
+      <div class="answer-row"><input class="answer-field" type="text" placeholder="напр., 2 1/3"><button class="check-btn">Перевірити</button></div>
+      <div class="feedback"></div>
+    </div>
+
+    <div class="task" data-type="fraction" data-answer="2 3/4">
+      <p class="q">4. У наметі було 4 1/2 кг картоплі. Туристи взяли 1 3/4 кг. Скільки картоплі лишилось?</p>
+      <div class="answer-row"><input class="answer-field" type="text" placeholder="напр., 2 1/3"><button class="check-btn">Перевірити</button></div>
+      <div class="feedback"></div>
+    </div>
+  </section>
+
+  <section class="treasure" id="treasure">
+    <h2>🗺️ Скарбниця острова</h2>
+    <div class="rank" id="rank-text">🧭 Юнга — подорож лише починається</div>
+    <p>Результат оновлюється автоматично. Розв'яжи всі 16 завдань правильно, щоб стати «Капітаном Звичайних Дробів»!</p>
+  </section>
+
+</main>
+
+<div class="progress-wrap" id="progress-wrap">
+  <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+</div>
+
+<!-- ================= TEACHER VIEW ================= -->
+<main id="teacher-view" hidden>
+
+  <div class="t-section">
+    <h2>📋 Огляд ресурсу</h2>
+    <p>Квест «Острів Звичайних Дробів» охоплює §3–§6 розділу I «Звичайні дроби» курсу «Математика. 6 клас» (О. С. Істер, 2023, НУШ): основна властивість дробу, скорочення дробів, найменший спільний знаменник, порівняння дробів, додавання й віднімання дробів з різними знаменниками та мішаних чисел. Разом — 16 завдань з автоматичною перевіркою, зокрема відповідей у вигляді звичайних і мішаних дробів.</p>
+    <p><span class="pill">Офлайн</span><span class="pill">Один HTML-файл</span><span class="pill">Перевірка дробових відповідей</span><span class="pill">Без реєстрації</span></p>
+  </div>
+
+  <div class="t-section">
+    <h2>🗓️ Календарно-тематичний план</h2>
+    <table>
+      <thead><tr><th>№</th><th>Тема (бухта)</th><th>§</th><th>Завдань</th><th>Форма роботи</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>Основна властивість дробу. Скорочення дробів</td><td>§3</td><td>4</td><td>Фронтальна робота + самостійно</td></tr>
+        <tr><td>2</td><td>НСЗ і порівняння дробів</td><td>§4</td><td>4</td><td>Робота в парах</td></tr>
+        <tr><td>3</td><td>Додавання і віднімання дробів з різними знаменниками</td><td>§5</td><td>4</td><td>Самостійна робота</td></tr>
+        <tr><td>4</td><td>Додавання і віднімання мішаних чисел</td><td>§6</td><td>4</td><td>Підсумковий контроль</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="t-section">
+    <h2>💡 Методичні рекомендації</h2>
+    <details class="accordion"><summary>Формат відповідей</summary><div class="acc-body">Учні вводять дробові відповіді у форматі «чисельник/знаменник» (напр. 3/4) або мішаного числа «ціла частина пробіл дріб» (напр. 2 1/3). Перевірка автоматично зводить дріб до найпростішого вигляду, тож рівнозначні відповіді (наприклад, 6/8 замість 3/4) також зараховуються — окрім завдання №2 острова 1, де важливо саме зведення до вказаного знаменника.</div></details>
+    <details class="accordion"><summary>Як використати на уроці</summary><div class="acc-body">Кожна бухта — окремий урок або частина уроку. Можна пройти острів послідовно (бухта за бухтою) або дати сильнішим учням одразу перейти до бухти 4 через мапу навігації.</div></details>
+    <details class="accordion"><summary>Диференціація</summary><div class="acc-body">Учням, яким потрібне повторення §3 з 5 класу, варто спершу пройти бухту 1 самостійно вдома, а бухти 2–4 — уже в класі.</div></details>
+  </div>
+
+  <div class="t-section">
+    <h2>🔑 Ключ відповідей</h2>
+    <p>Таблиця формується автоматично з даних сторінки.</p>
+    <div id="answer-key"></div>
+  </div>
+
+  <div class="t-section">
+    <h2>📊 Орієнтовні критерії оцінювання (12-бальна шкала)</h2>
+    <table>
+      <thead><tr><th>Правильних завдань (з 16)</th><th>Рівень</th><th>Бали</th></tr></thead>
+      <tbody>
+        <tr><td>14–16</td><td>Високий</td><td>10–12</td></tr>
+        <tr><td>10–13</td><td>Достатній</td><td>7–9</td></tr>
+        <tr><td>5–9</td><td>Середній</td><td>4–6</td></tr>
+        <tr><td>0–4</td><td>Початковий</td><td>1–3</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+</main>
+
+<footer>
+  Освітній квест «Острів Звичайних Дробів» · Математика, 6 клас · Частина проєкту «Математична Мандрівка»<br>
+  Автор: <b>Гливенко Наталія Степанівна</b>, учитель математики Жашківського ліцею №4 Жашківської міської ради Черкаської області
+</footer>
+
+<script>
+  // ---------- Fraction parsing & comparison ----------
+  function gcd(a,b){ a=Math.abs(a); b=Math.abs(b); while(b){ [a,b]=[b,a%b]; } return a || 1; }
+
+  function parseFrac(raw){
+    if(!raw) return null;
+    let str = raw.trim().replace(/,/g, '.');
+    if(!str) return null;
+    let sign = 1;
+    if(str[0] === '-'){ sign = -1; str = str.slice(1).trim(); }
+    const parts = str.split(/\s+/).filter(Boolean);
+    let whole = 0, num = 0, den = 1;
+    if(parts.length === 2){
+      whole = parseInt(parts[0], 10);
+      const fr = parts[1].split('/');
+      num = parseInt(fr[0], 10);
+      den = fr.length > 1 ? parseInt(fr[1], 10) : 1;
+    } else if(parts.length === 1){
+      if(parts[0].includes('/')){
+        const fr = parts[0].split('/');
+        num = parseInt(fr[0], 10);
+        den = fr.length > 1 ? parseInt(fr[1], 10) : 1;
+      } else {
+        whole = parseInt(parts[0], 10);
+      }
+    } else {
+      return null;
+    }
+    if(isNaN(whole) || isNaN(num) || isNaN(den) || den === 0) return null;
+    return { num: sign * (whole * den + num), den: den };
+  }
+
+  function reduceFrac(f){
+    const g = gcd(f.num, f.den);
+    let num = f.num / g, den = f.den / g;
+    if(den < 0){ den = -den; num = -num; }
+    return { num, den };
+  }
+
+  function fracCorrect(userRaw, answerRaw, exact){
+    const u = parseFrac(userRaw);
+    const a = parseFrac(answerRaw);
+    if(!u || !a) return false;
+    if(exact){
+      return u.num === a.num && u.den === a.den;
+    }
+    const ru = reduceFrac(u), ra = reduceFrac(a);
+    return ru.num === ra.num && ru.den === ra.den;
+  }
+
+  // ---------- Scoring ----------
+  const totalTasks = document.querySelectorAll('.task').length;
+  let score = 0;
+  const scoreBadge = document.getElementById('score-badge');
+  const progressFill = document.getElementById('progress-fill');
+  const rankText = document.getElementById('rank-text');
+
+  function updateRank(){
+    let label;
+    if(score >= 16) label = '🏆 Капітан Звичайних Дробів — острів підкорено!';
+    else if(score >= 14) label = '⭐ Помічник капітана — майже на фініші';
+    else if(score >= 10) label = '🗺️ Штурман — впевнено тримаєш курс';
+    else if(score >= 5) label = '⚓ Матрос — гарний прогрес';
+    else label = '🧭 Юнга — подорож лише починається';
+    rankText.textContent = label;
+  }
+
+  function addScore(){
+    score++;
+    scoreBadge.textContent = `⭐ ${score} / ${totalTasks}`;
+    progressFill.style.width = Math.round(score/totalTasks*100) + '%';
+    updateRank();
+    if(score === totalTasks){
+      document.getElementById('treasure').scrollIntoView({behavior:'smooth'});
+    }
+  }
+
+  document.querySelectorAll('.task').forEach(task=>{
+    const type = task.dataset.type;
+    const answer = task.dataset.answer;
+    const feedback = task.querySelector('.feedback');
+    let solved = false;
+
+    if(type === 'mcq'){
+      const buttons = task.querySelectorAll('.option-btn');
+      buttons.forEach(btn=>{
+        btn.addEventListener('click', ()=>{
+          if(solved) return;
+          if(btn.dataset.value === answer){
+            solved = true;
+            btn.classList.add('correct');
+            feedback.textContent = '✅ Так тримати, капітане! +1 бал';
+            feedback.className = 'feedback correct';
+            buttons.forEach(b=>b.disabled = true);
+            addScore();
+          } else {
+            btn.classList.add('wrong');
+            feedback.textContent = '❌ Не зовсім. Спробуй ще раз!';
+            feedback.className = 'feedback wrong';
+            setTimeout(()=>btn.classList.remove('wrong'), 500);
+          }
+        });
+      });
+    } else if(type === 'input' || type === 'fraction'){
+      const input = task.querySelector('.answer-field');
+      const btn = task.querySelector('.check-btn');
+      const tolerance = parseFloat(task.dataset.tolerance || '0.001');
+      const exact = task.dataset.exact === 'true';
+      const submit = ()=>{
+        if(solved) return;
+        let ok = false;
+        if(type === 'input'){
+          const val = parseFloat((input.value || '').trim().replace(',', '.'));
+          ok = !isNaN(val) && Math.abs(val - parseFloat(answer)) <= tolerance;
+        } else {
+          ok = fracCorrect(input.value, answer, exact);
+        }
+        if(ok){
+          solved = true;
+          feedback.textContent = '✅ Так тримати, капітане! +1 бал';
+          feedback.className = 'feedback correct';
+          input.disabled = true;
+          btn.disabled = true;
+          addScore();
+        } else {
+          feedback.textContent = '❌ Не зовсім. Перевір обчислення і спробуй ще раз!';
+          feedback.className = 'feedback wrong';
+        }
+      };
+      btn.addEventListener('click', submit);
+      input.addEventListener('keydown', e=>{ if(e.key === 'Enter') submit(); });
+    }
+  });
+
+  document.querySelectorAll('.mapnav .node').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      document.getElementById('island-' + btn.dataset.target).scrollIntoView({behavior:'smooth', block:'start'});
+    });
+  });
+
+  // ---- Teacher / student mode toggle ----
+  const modeToggle = document.getElementById('mode-toggle');
+  const teacherView = document.getElementById('teacher-view');
+  const studentHero = document.getElementById('student-view');
+  const mapnav = document.getElementById('mapnav');
+  const mainStudent = document.getElementById('main-student');
+  const progressWrap = document.getElementById('progress-wrap');
+  let answerKeyBuilt = false;
+
+  function buildAnswerKey(){
+    if(answerKeyBuilt) return;
+    answerKeyBuilt = true;
+    const container = document.getElementById('answer-key');
+    const table = document.createElement('table');
+    table.innerHTML = '<thead><tr><th>Бухта</th><th>№</th><th>Завдання</th><th>Відповідь</th></tr></thead>';
+    const tbody = document.createElement('tbody');
+    document.querySelectorAll('.island').forEach(island=>{
+      const idx = island.dataset.index;
+      island.querySelectorAll('.task').forEach((task, i)=>{
+        const q = task.querySelector('.q').textContent.replace(/^\d+\.\s*/, '');
+        const ans = task.dataset.answer.replace('&gt;','>').replace('&lt;','<');
+        const tr = document.createElement('tr');
+        tr.innerHTML = `<td>${idx}</td><td>${i+1}</td><td>${q}</td><td><b>${ans}</b></td>`;
+        tbody.appendChild(tr);
+      });
+    });
+    table.appendChild(tbody);
+    container.appendChild(table);
+  }
+
+  modeToggle.addEventListener('click', ()=>{
+    const showingTeacher = !teacherView.hidden;
+    if(showingTeacher){
+      teacherView.hidden = true;
+      studentHero.hidden = false;
+      mapnav.hidden = false;
+      mainStudent.hidden = false;
+      progressWrap.hidden = false;
+      modeToggle.textContent = '👩\u200d🏫 Режим вчителя';
+    } else {
+      buildAnswerKey();
+      teacherView.hidden = false;
+      studentHero.hidden = true;
+      mapnav.hidden = true;
+      mainStudent.hidden = true;
+      progressWrap.hidden = true;
+      modeToggle.textContent = '🧑\u200d🎓 Режим учня';
+    }
+  });
+
+  updateRank();
+</script>
+
+</body>
+</html>

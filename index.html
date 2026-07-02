@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Математична Мандрівка — 6 клас (Істер)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800&family=Manrope:wght@400;500;700;800&family=JetBrains+Mono:wght@600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy-deep:#0B2E3D;
+    --navy-mid:#123B4E;
+    --parchment:#F1E4C4;
+    --parchment-dark:#E4D2A4;
+    --ink:#1C2A2E;
+    --gold:#D9A62E;
+    --gold-dark:#B4831C;
+    --coral:#C1442D;
+    --coral-dark:#9A331F;
+    --teal:#2E7A6B;
+    --teal-light:#4FA893;
+    --shadow: 0 10px 30px rgba(11,46,61,.35);
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  @media (prefers-reduced-motion: reduce){
+    html{scroll-behavior:auto;}
+    *{animation-duration:.001ms !important; transition-duration:.001ms !important;}
+  }
+  body{
+    margin:0; font-family:'Manrope',sans-serif;
+    background:
+      radial-gradient(1200px 600px at 10% -10%, #163f52 0%, transparent 60%),
+      radial-gradient(1000px 500px at 100% 0%, #0e3444 0%, transparent 55%),
+      var(--navy-deep);
+    color:var(--parchment); line-height:1.55;
+  }
+  h1,h2,h3,.display{ font-family:'Unbounded',sans-serif; }
+  a{ color:inherit; text-decoration:none; }
+
+  .topbar{
+    position:sticky; top:0; z-index:50;
+    display:flex; align-items:center; justify-content:space-between;
+    gap:12px; flex-wrap:wrap; padding:14px 22px;
+    background:rgba(11,46,61,.92); backdrop-filter: blur(6px);
+    border-bottom:1px solid rgba(217,166,46,.25);
+  }
+  .brand{ display:flex; align-items:center; gap:10px;}
+  .brand .compass{ font-size:26px; }
+  .brand-text{ display:flex; flex-direction:column; line-height:1.15;}
+  .brand-text b{ font-family:'Unbounded',sans-serif; font-size:15px; letter-spacing:.02em;}
+  .brand-text span{ font-size:12px; color:#B9CDD4;}
+  .author-badge{
+    display:flex; flex-direction:column; align-items:flex-end; text-align:right;
+    line-height:1.3; padding:6px 14px; border:1px solid rgba(217,166,46,.35);
+    border-radius:10px; background:rgba(217,166,46,.07);
+  }
+  .author-label{
+    font-family:'JetBrains Mono',monospace; font-size:10.5px; letter-spacing:.1em; text-transform:uppercase;
+    color:var(--gold);
+  }
+  .author-name{ font-family:'Unbounded',sans-serif; font-size:13px; color:#fff; margin-top:2px;}
+  .author-role{ font-size:11.5px; color:#8FB0BA; margin-top:1px;}
+  @media (max-width:640px){ .author-badge{ align-items:flex-start; text-align:left; } }
+
+  .hero{ padding:60px 22px 20px; max-width:900px; margin:0 auto; text-align:center; }
+  .hero .eyebrow{
+    display:inline-block; font-family:'JetBrains Mono',monospace; font-size:12.5px;
+    letter-spacing:.14em; text-transform:uppercase; color:var(--gold);
+    border:1px solid rgba(217,166,46,.5); padding:5px 12px; border-radius:999px; margin-bottom:18px;
+  }
+  .hero h1{ font-size:clamp(30px,6vw,52px); margin:0 0 14px; color:#fff; line-height:1.12;}
+  .hero h1 em{ font-style:normal; color:var(--gold);}
+  .hero p{ font-size:16px; color:#CBDDE2; max-width:640px; margin:0 auto 10px;}
+  .credit-line{ font-size:13px; color:#8FB0BA; margin-top:14px; }
+  .credit-line b{ color:#B9CDD4; }
+  .cta-row{ display:flex; gap:12px; justify-content:center; flex-wrap:wrap; margin-top:26px;}
+  .btn-primary{
+    background:var(--gold); color:var(--navy-deep); font-weight:800;
+    border:none; padding:14px 26px; border-radius:10px; cursor:pointer; font-size:15.5px;
+    font-family:'Manrope',sans-serif; box-shadow:var(--shadow);
+    transition:transform .15s ease; display:inline-block;
+  }
+  .btn-primary:hover{ transform:translateY(-2px); }
+
+  main{ max-width:1040px; margin:0 auto; padding:26px 22px 40px; }
+
+  .route{
+    display:flex; align-items:center; justify-content:center; flex-wrap:wrap;
+    margin:36px auto 6px; max-width:900px;
+  }
+  .route-node{ width:14px; height:14px; border-radius:50%; background:var(--gold); flex:none; }
+  .route-line{ flex:1; height:0; border-top:3px dashed rgba(217,166,46,.4); min-width:16px; }
+
+  .islands-grid{
+    display:grid; grid-template-columns:repeat(auto-fit, minmax(260px,1fr));
+    gap:20px; margin-top:8px;
+  }
+  .card{
+    background: linear-gradient(180deg, var(--parchment) 0%, var(--parchment-dark) 100%);
+    color:var(--ink); border-radius:18px; padding:24px 20px 20px;
+    box-shadow:var(--shadow); border:1px solid #c9b071; position:relative;
+    display:flex; flex-direction:column; min-height:210px;
+  }
+  .card.locked{ opacity:.72; }
+  .card::before{
+    content: attr(data-index);
+    position:absolute; top:-14px; left:20px;
+    background:var(--gold); color:var(--navy-deep);
+    font-family:'JetBrains Mono',monospace; font-weight:700;
+    width:30px; height:30px; border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    border:3px solid var(--navy-deep); font-size:13.5px;
+  }
+  .card .icon{ font-size:30px; margin-bottom:8px; }
+  .card h3{ margin:0 0 6px; font-size:17px; color:var(--navy-deep); }
+  .card p.desc{ font-size:13.5px; color:#4a4030; margin:0 0 14px; flex-grow:1; }
+  .status{
+    display:inline-flex; align-items:center; gap:5px; font-size:11.5px; font-weight:700;
+    padding:4px 10px; border-radius:999px; margin-bottom:12px; width:fit-content;
+    font-family:'JetBrains Mono',monospace; letter-spacing:.02em;
+  }
+  .status.ready{ background:#e3f2ea; color:#1f6b45; border:1px solid #1f6b45; }
+  .status.soon{ background:#efe3c8; color:#8a6d24; border:1px solid #b4831c; }
+  .card-btn{
+    display:inline-block; text-align:center; font-weight:800; font-size:13.5px;
+    padding:10px 16px; border-radius:9px; font-family:'Manrope',sans-serif;
+  }
+  .card-btn.active{ background:var(--coral); color:#fff; cursor:pointer; }
+  .card-btn.active:hover{ background:var(--coral-dark); }
+  .card-btn.disabled{ background:#d8c48e; color:#7a6a3f; cursor:default; }
+
+  .info-strip{
+    background:var(--navy-mid); border:1px solid rgba(217,166,46,.3);
+    border-radius:16px; padding:22px 22px; margin:40px 0 0; text-align:center;
+  }
+  .info-strip h2{ color:var(--gold); font-size:17px; margin:0 0 8px; }
+  .info-strip p{ font-size:14px; color:#CBDDE2; max-width:640px; margin:0 auto; }
+
+  footer{ text-align:center; padding:28px 20px 40px; color:#7FA1AC; font-size:12.5px; }
+  footer b{ color:#B9CDD4; }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="brand">
+    <span class="compass">🧭</span>
+    <div class="brand-text">
+      <b>Математична Мандрівка</b>
+      <span>Математика · 6 клас · О. С. Істер</span>
+    </div>
+  </div>
+  <div class="author-badge">
+    <span class="author-label">Автор проєкту</span>
+    <span class="author-name">Гливенко Наталія Степанівна</span>
+    <span class="author-role">учитель математики, Жашківський ліцей №4</span>
+  </div>
+</div>
+
+<div class="hero">
+  <span class="eyebrow">Інтерактивний освітній проєкт</span>
+  <h1>Ласкаво просимо у <em>Математичну Мандрівку</em></h1>
+  <p>Курс математики 6 класу перетворено на подорож островами: кожен розділ підручника — новий острів із теорією та інтерактивними випробуваннями для учнів і готовими матеріалами для вчителя.</p>
+  <p class="credit-line"><b>За підручником:</b> «Математика. 6 клас» (у 2-х частинах), автор О. С. Істер, 2023 рік, НУШ</p>
+  <div class="cta-row">
+    <a class="btn-primary" href="kvest_desyatkovi_drobi.html">⛵ Розпочати мандрівку — Острів 1</a>
+  </div>
+</div>
+
+<main>
+  <div class="route" aria-hidden="true">
+    <div class="route-node"></div><div class="route-line"></div>
+    <div class="route-node"></div><div class="route-line"></div>
+    <div class="route-node"></div><div class="route-line"></div>
+    <div class="route-node"></div><div class="route-line"></div>
+    <div class="route-node"></div>
+  </div>
+
+  <div class="islands-grid">
+
+    <div class="card" data-index="1">
+      <div class="icon">🏝️</div>
+      <div class="status ready">✅ ГОТОВО</div>
+      <h3>Десяткові дроби</h3>
+      <p class="desc">Десятковий запис, порівняння, округлення, дії з десятковими дробами, відсотки, середнє арифметичне.</p>
+      <a class="card-btn active" href="kvest_desyatkovi_drobi.html">Розпочати →</a>
+    </div>
+
+    <div class="card" data-index="2">
+      <div class="icon">🍰</div>
+      <div class="status ready">✅ ГОТОВО</div>
+      <h3>Звичайні дроби</h3>
+      <p class="desc">Основна властивість дробу, спільний знаменник, порівняння, додавання і віднімання дробів.</p>
+      <a class="card-btn active" href="kvest_zvychayni_drobi.html">Розпочати →</a>
+    </div>
+
+    <div class="card" data-index="3">
+      <div class="icon">✖️</div>
+      <div class="status ready">✅ ГОТОВО</div>
+      <h3>Множення і ділення дробів</h3>
+      <p class="desc">Множення звичайних дробів, знаходження дробу від числа, взаємно обернені числа, ділення дробів.</p>
+      <a class="card-btn active" href="kvest_mnozhennya_dilennya.html">Розпочати →</a>
+    </div>
+
+    <div class="card" data-index="4">
+      <div class="icon">💯</div>
+      <div class="status ready">✅ ГОТОВО</div>
+      <h3>Відсотки</h3>
+      <p class="desc">Знаходження відсотків від числа, знаходження числа за його відсотками, відсоткові розрахунки.</p>
+      <a class="card-btn active" href="kvest_vidsotky.html">Розпочати →</a>
+    </div>
+
+    <div class="card" data-index="5">
+      <div class="icon">⚖️</div>
+      <div class="status ready">✅ ГОТОВО</div>
+      <h3>Відношення і пропорції</h3>
+      <p class="desc">Відношення, пропорції, пряма й обернена пропорційна залежність, масштаб.</p>
+      <a class="card-btn active" href="kvest_vidnoshennya_proportsii.html">Розпочати →</a>
+    </div>
+
+    <div class="card" data-index="6">
+      <div class="icon">🌡️</div>
+      <div class="status ready">✅ ГОТОВО</div>
+      <h3>Раціональні числа</h3>
+      <p class="desc">Додатні й від'ємні числа, координатна пряма, модуль числа, порівняння раціональних чисел.</p>
+      <a class="card-btn active" href="kvest_ratsionalni_chysla.html">Розпочати →</a>
+    </div>
+
+    <div class="card" data-index="7">
+      <div class="icon">➕</div>
+      <div class="status ready">✅ ГОТОВО</div>
+      <h3>Дії з раціональними числами</h3>
+      <p class="desc">Додавання, віднімання, множення і ділення раціональних чисел, розкриття дужок, подібні доданки.</p>
+      <a class="card-btn active" href="kvest_dii_ratsionalni.html">Розпочати →</a>
+    </div>
+
+    <div class="card" data-index="8">
+      <div class="icon">🧮</div>
+      <div class="status ready">✅ ГОТОВО</div>
+      <h3>Рівняння</h3>
+      <p class="desc">Основні властивості рівняння, розв'язування рівнянь і задач за допомогою рівнянь.</p>
+      <a class="card-btn active" href="kvest_rivnyannya.html">Розпочати →</a>
+    </div>
+
+    <div class="card" data-index="9">
+      <div class="icon">🗺️</div>
+      <div class="status ready">✅ ГОТОВО</div>
+      <h3>Координатна площина і фігури</h3>
+      <p class="desc">Координатна площина, коло і круг, паралелепіпед та куб, об'єм фігур.</p>
+      <a class="card-btn active" href="kvest_koordynatna_ploschyna.html">Розпочати →</a>
+    </div>
+
+  </div>
+
+  <div class="info-strip">
+    <h2>Як це працює</h2>
+    <p>Кожен острів — окремий інтерактивний файл з теорією, завданнями для учнів і методичними матеріалами для вчителя (ключ відповідей, критерії оцінювання, календарний план). Мандрівка поповнюється новими островами в міру опрацювання наступних розділів підручника.</p>
+  </div>
+</main>
+
+<footer>
+  Освітній проєкт «Математична Мандрівка» · Математика, 6 клас · За підручником О. С. Істера<br>
+  Автор: <b>Гливенко Наталія Степанівна</b>, учитель математики Жашківського ліцею №4 Жашківської міської ради Черкаської області
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,822 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Острови Десяткових Дробів — квест, 6 клас (Істер)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800&family=Manrope:wght@400;500;700;800&family=JetBrains+Mono:wght@600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy-deep:#0B2E3D;
+    --navy-mid:#123B4E;
+    --parchment:#F1E4C4;
+    --parchment-dark:#E4D2A4;
+    --ink:#1C2A2E;
+    --gold:#D9A62E;
+    --gold-dark:#B4831C;
+    --coral:#C1442D;
+    --coral-dark:#9A331F;
+    --teal:#2E7A6B;
+    --teal-light:#4FA893;
+    --ok:#2E7A4F;
+    --err:#B4392A;
+    --radius:14px;
+    --shadow: 0 10px 30px rgba(11,46,61,.35);
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  @media (prefers-reduced-motion: reduce){
+    html{scroll-behavior:auto;}
+    *{animation-duration:.001ms !important; transition-duration:.001ms !important;}
+  }
+  body{
+    margin:0;
+    font-family:'Manrope',sans-serif;
+    background:
+      radial-gradient(1200px 600px at 10% -10%, #163f52 0%, transparent 60%),
+      radial-gradient(1000px 500px at 100% 0%, #0e3444 0%, transparent 55%),
+      var(--navy-deep);
+    color:var(--parchment);
+    line-height:1.55;
+  }
+  h1,h2,h3,.display{ font-family:'Unbounded',sans-serif; }
+  a{color:inherit;}
+
+  /* ---------- Topbar ---------- */
+  .topbar{
+    position:sticky; top:0; z-index:50;
+    display:flex; align-items:center; justify-content:space-between;
+    gap:12px; flex-wrap:wrap;
+    padding:14px 22px;
+    background:rgba(11,46,61,.92);
+    backdrop-filter: blur(6px);
+    border-bottom:1px solid rgba(217,166,46,.25);
+  }
+  .brand{display:flex; align-items:center; gap:10px;}
+  .brand .compass{font-size:26px;}
+  .brand-text{display:flex; flex-direction:column; line-height:1.15;}
+  .brand-text b{font-family:'Unbounded',sans-serif; font-size:15px; letter-spacing:.02em;}
+  .brand-text span{font-size:12px; color:#B9CDD4;}
+  .top-controls{display:flex; align-items:center; gap:10px;}
+  #score-badge{
+    font-family:'JetBrains Mono',monospace; font-weight:700;
+    background:var(--navy-mid); border:1px solid var(--gold);
+    color:var(--gold); padding:6px 12px; border-radius:999px; font-size:14px;
+  }
+  #mode-toggle{
+    cursor:pointer; border:none; border-radius:999px; padding:9px 16px;
+    font-family:'Manrope',sans-serif; font-weight:700; font-size:13.5px;
+    background:var(--coral); color:#fff;
+    transition:transform .15s ease, background .2s ease;
+  }
+  #mode-toggle:hover{ background:var(--coral-dark); transform:translateY(-1px); }
+  #mode-toggle:focus-visible, .option-btn:focus-visible, .check-btn:focus-visible, .node:focus-visible{
+    outline:3px solid var(--gold); outline-offset:2px;
+  }
+
+  /* ---------- Hero ---------- */
+  .hero{
+    padding:56px 22px 34px; max-width:880px; margin:0 auto; text-align:center;
+  }
+  .hero .eyebrow{
+    display:inline-block; font-family:'JetBrains Mono',monospace; font-size:12.5px;
+    letter-spacing:.14em; text-transform:uppercase; color:var(--gold);
+    border:1px solid rgba(217,166,46,.5); padding:5px 12px; border-radius:999px; margin-bottom:18px;
+  }
+  .hero h1{ font-size:clamp(28px,5vw,46px); margin:0 0 14px; color:#fff; line-height:1.15;}
+  .hero h1 em{ font-style:normal; color:var(--gold);}
+  .hero p{ font-size:16px; color:#CBDDE2; max-width:620px; margin:0 auto 26px;}
+  .cta-row{display:flex; gap:12px; justify-content:center; flex-wrap:wrap;}
+  .btn-primary{
+    background:var(--gold); color:var(--navy-deep); font-weight:800;
+    border:none; padding:13px 24px; border-radius:10px; cursor:pointer; font-size:15px;
+    font-family:'Manrope',sans-serif;
+    box-shadow:var(--shadow);
+    transition:transform .15s ease;
+  }
+  .btn-primary:hover{ transform:translateY(-2px); }
+
+  /* ---------- Map nav ---------- */
+  .mapnav-wrap{ max-width:1000px; margin:0 auto; padding:0 22px 10px;}
+  .mapnav{
+    display:flex; align-items:center; justify-content:center; flex-wrap:wrap;
+    gap:0; background:var(--navy-mid); border:1px solid rgba(217,166,46,.25);
+    border-radius:16px; padding:16px 10px;
+  }
+  .node-wrap{display:flex; align-items:center;}
+  .node{
+    cursor:pointer; border:none; background:var(--parchment); color:var(--navy-deep);
+    width:40px; height:40px; border-radius:50%; font-family:'JetBrains Mono',monospace;
+    font-weight:700; font-size:14px; display:flex; align-items:center; justify-content:center;
+    border:2px solid var(--gold-dark); transition:transform .15s ease, background .2s ease;
+  }
+  .node:hover{ background:var(--gold); transform:scale(1.08);}
+  .node-label{ display:none; }
+  .dash{ width:22px; height:0; border-top:3px dashed rgba(217,166,46,.55); margin:0 2px;}
+  @media (max-width:700px){ .dash{width:12px;} .node{width:34px; height:34px; font-size:12px;} }
+
+  /* ---------- Main / islands ---------- */
+  main{ max-width:880px; margin:0 auto; padding:26px 22px 60px; }
+  .island{
+    scroll-margin-top:90px;
+    background: linear-gradient(180deg, var(--parchment) 0%, var(--parchment-dark) 100%);
+    color:var(--ink);
+    border-radius:20px;
+    padding:30px 26px 26px;
+    margin-bottom:28px;
+    box-shadow:var(--shadow);
+    border:1px solid #c9b071;
+    position:relative;
+  }
+  .island::before{
+    content: attr(data-index);
+    position:absolute; top:-16px; left:26px;
+    background:var(--gold); color:var(--navy-deep);
+    font-family:'JetBrains Mono',monospace; font-weight:700;
+    width:34px; height:34px; border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    border:3px solid var(--navy-deep);
+  }
+  .island-header{ margin-bottom:14px;}
+  .island-header .kicker{
+    font-family:'JetBrains Mono',monospace; font-size:12px; letter-spacing:.08em;
+    text-transform:uppercase; color:var(--teal); font-weight:700;
+  }
+  .island-header h2{ margin:4px 0 6px; font-size:22px; color:var(--navy-deep);}
+  .island-header .goal{ font-size:14.5px; color:#4a4030;}
+  .theory{
+    background:rgba(255,255,255,.45); border-left:4px solid var(--teal);
+    padding:14px 16px; border-radius:10px; font-size:14.5px; margin:14px 0 20px;
+  }
+  .theory b{ color:var(--teal-light) }
+
+  .task{
+    background:#fffaf0; border:1px solid #d8c48e; border-radius:12px;
+    padding:16px; margin-bottom:14px;
+  }
+  .task .q{ margin:0 0 10px; font-weight:700; font-size:15px; color:var(--navy-deep);}
+  .task details{ margin-bottom:10px; }
+  .task summary{ cursor:pointer; font-size:13px; color:var(--gold-dark); font-weight:700; }
+  .task .hint-text{ font-size:13px; color:#5a4d33; margin-top:6px;}
+
+  .options{ display:flex; gap:8px; flex-wrap:wrap; }
+  .option-btn{
+    cursor:pointer; border:2px solid var(--teal); background:#fff; color:var(--navy-deep);
+    padding:9px 16px; border-radius:8px; font-weight:700; font-size:14.5px;
+    font-family:'JetBrains Mono',monospace;
+    transition:transform .12s ease, background .2s ease;
+  }
+  .option-btn:hover:not(:disabled){ background:#e6f4f0; }
+  .option-btn.correct{ background:var(--ok); border-color:var(--ok); color:#fff; }
+  .option-btn.wrong{ background:var(--err); border-color:var(--err); color:#fff; animation:shake .35s;}
+  .option-btn:disabled{ cursor:default; opacity:.85; }
+  @keyframes shake{ 0%,100%{transform:translateX(0);} 25%{transform:translateX(-5px);} 75%{transform:translateX(5px);} }
+
+  .answer-row{ display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+  .answer-field{
+    font-family:'JetBrains Mono',monospace; font-size:15px; padding:9px 12px;
+    border-radius:8px; border:2px solid var(--teal); width:130px;
+  }
+  .unit{ font-weight:700; color:var(--navy-deep); }
+  .check-btn{
+    cursor:pointer; border:none; background:var(--coral); color:#fff; font-weight:700;
+    padding:9px 18px; border-radius:8px; font-size:14px;
+  }
+  .check-btn:hover:not(:disabled){ background:var(--coral-dark); }
+  .check-btn:disabled{ opacity:.6; cursor:default; }
+  .feedback{ margin-top:10px; font-weight:700; font-size:14px; min-height:18px; }
+  .feedback.correct{ color:var(--ok); }
+  .feedback.wrong{ color:var(--err); }
+
+  /* progress + treasure */
+  .progress-wrap{
+    max-width:880px; margin:0 auto; padding:0 22px; position:sticky; bottom:14px; z-index:40;
+  }
+  .progress-bar{
+    background:var(--navy-mid); border:1px solid var(--gold); border-radius:999px;
+    height:14px; overflow:hidden; box-shadow:var(--shadow);
+  }
+  .progress-fill{
+    height:100%; width:0%; background:linear-gradient(90deg, var(--teal), var(--gold));
+    transition:width .4s ease;
+  }
+  .treasure{
+    text-align:center; background:linear-gradient(180deg,#123B4E,#0B2E3D);
+    border:2px dashed var(--gold); border-radius:20px; padding:36px 20px; color:#fff;
+  }
+  .treasure h2{ color:var(--gold); font-size:24px; margin-bottom:6px;}
+  .treasure .rank{ font-size:19px; font-weight:700; margin:10px 0 4px;}
+  .treasure p{ color:#CBDDE2; font-size:14.5px; max-width:520px; margin:8px auto 0;}
+
+  /* ---------- Teacher view ---------- */
+  #teacher-view{ color:#EAF2F2; }
+  .t-section{
+    background:var(--navy-mid); border:1px solid rgba(217,166,46,.3);
+    border-radius:16px; padding:24px 22px; margin-bottom:22px;
+  }
+  .t-section h2{ color:var(--gold); font-size:19px; margin-top:0;}
+  .t-section h3{ color:#fff; font-size:15.5px; margin-bottom:6px;}
+  .t-section p, .t-section li{ font-size:14.5px; color:#CBDDE2; }
+  table{ width:100%; border-collapse:collapse; font-size:13.5px; margin-top:10px;}
+  th,td{ text-align:left; padding:8px 10px; border-bottom:1px solid rgba(217,166,46,.25); }
+  th{ color:var(--gold); font-family:'Unbounded',sans-serif; font-weight:500; font-size:12.5px; text-transform:uppercase; letter-spacing:.03em;}
+  td{ color:#DCE9EA; }
+  .pill{
+    display:inline-block; background:rgba(217,166,46,.15); border:1px solid var(--gold);
+    color:var(--gold); font-size:12px; padding:2px 9px; border-radius:999px; margin-right:6px;
+  }
+  .accordion{ border:1px solid rgba(217,166,46,.25); border-radius:10px; margin-bottom:8px; overflow:hidden;}
+  .accordion summary{ cursor:pointer; padding:12px 14px; font-weight:700; color:#fff; background:rgba(255,255,255,.03); font-size:14.5px;}
+  .accordion .acc-body{ padding:4px 16px 14px; font-size:14px; color:#CBDDE2;}
+
+  footer{ text-align:center; padding:26px 20px 40px; color:#7FA1AC; font-size:12.5px; }
+
+  [hidden]{ display:none !important; }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="brand">
+    <span class="compass">🧭</span>
+    <div class="brand-text">
+      <b>Острови Десяткових Дробів</b>
+      <span>Математика · 6 клас · О. С. Істер</span>
+    </div>
+  </div>
+  <div class="top-controls">
+    <span id="score-badge">⭐ 0 / 32</span>
+    <button id="mode-toggle">👩‍🏫 Режим вчителя</button>
+  </div>
+</div>
+
+<div class="hero" id="student-view">
+  <span class="eyebrow">Розділ «Десяткові дроби»</span>
+  <h1>Капітане, попереду <em>архіпелаг із 8 островів</em>!</h1>
+  <p>Кожен острів ховає свою тему й скарб — 4 випробування. Розв'яжи їх правильно, збери зорі та стань <b>Капітаном Десяткових морів</b>. Курс прокладено — тримай штурвал і рушай від острова 1.</p>
+  <p style="font-size:13px; color:#8FB0BA; margin-top:-14px;">Автор: Гливенко Наталія Степанівна, учитель математики Жашківського ліцею №4 Жашківської міської ради Черкаської області</p>
+  <div class="cta-row">
+    <button class="btn-primary" onclick="document.getElementById('island-1').scrollIntoView({behavior:'smooth'})">⛵ Розпочати подорож</button>
+  </div>
+</div>
+
+<div class="mapnav-wrap" id="mapnav">
+  <nav class="mapnav" aria-label="Мапа островів">
+    <div class="node-wrap"><button class="node" data-target="1" title="Острів Десяткового Запису">1</button></div>
+    <div class="dash"></div>
+    <div class="node-wrap"><button class="node" data-target="2" title="Острів Терезів">2</button></div>
+    <div class="dash"></div>
+    <div class="node-wrap"><button class="node" data-target="3" title="Острів Округлих Скель">3</button></div>
+    <div class="dash"></div>
+    <div class="node-wrap"><button class="node" data-target="4" title="Острів Приливів і Відпливів">4</button></div>
+    <div class="dash"></div>
+    <div class="node-wrap"><button class="node" data-target="5" title="Острів Помножених Скарбів">5</button></div>
+    <div class="dash"></div>
+    <div class="node-wrap"><button class="node" data-target="6" title="Острів Поділеної Здобичі">6</button></div>
+    <div class="dash"></div>
+    <div class="node-wrap"><button class="node" data-target="7" title="Берег Відсотків">7</button></div>
+    <div class="dash"></div>
+    <div class="node-wrap"><button class="node" data-target="8" title="Іспит Капітана">8</button></div>
+  </nav>
+</div>
+
+<main id="main-student">
+
+  <!-- ISLAND 1 -->
+  <section class="island" id="island-1" data-index="1">
+    <div class="island-header">
+      <div class="kicker">Острів 1 · Десятковий запис</div>
+      <h2>🏝️ Острів Десяткового Запису</h2>
+      <div class="goal">Мета: навчитися записувати дробові числа десятковим дробом і читати розряди після коми.</div>
+    </div>
+    <div class="theory">
+      Щоб записати звичайний дріб зі знаменником 10, 100, 1000… <b>десятковим дробом</b>, спочатку пишемо цілу частину, ставимо кому, а потім — чисельник (доповнюючи нулями зліва, якщо цифр не вистачає). Розряди після коми: перший — <b>десяті</b>, другий — <b>соті</b>, третій — <b>тисячні</b>.
+    </div>
+
+    <div class="task" data-type="mcq" data-answer="0.7">
+      <p class="q">1. Яким десятковим дробом записують 7/10?</p>
+      <div class="options">
+        <button class="option-btn" data-value="0.7">0,7</button>
+        <button class="option-btn" data-value="0.07">0,07</button>
+        <button class="option-btn" data-value="7.0">7,0</button>
+        <button class="option-btn" data-value="70">70</button>
+      </div>
+      <div class="feedback"></div>
+    </div>
+
+    <div class="task" data-type="mcq" data-answer="0.23">
+      <p class="q">2. Запишіть дріб 23/100 десятковим дробом.</p>
+      <div class="options">
+        <button class="option-btn" data-value="2.3">2,3</button>
+        <button class="option-btn" data-value="0.23">0,23</button>
+        <button class="option-btn" data-value="0.023">0,023</button>
+        <button class="option-btn" data-value="23.0">23,0</button>
+      </div>
+      <div class="feedback"></div>
+    </div>
+
+    <div class="task" data-type="input" data-answer="5.04" data-tolerance="0.001">
+      <p class="q">3. Запишіть число «5 цілих 4 сотих» десятковим дробом.</p>
+      <details><summary>💡 Підказка</summary><div class="hint-text">Соті — це другий розряд після коми, тож на місці десятих буде 0.</div></details>
+      <div class="answer-row">
+        <input class="answer-field" type="text" inputmode="decimal" placeholder="наприклад, 1,23">
+        <button class="check-btn">Перевірити</button>
+      </div>
+      <div class="feedback"></div>
+    </div>
+
+    <div class="task" data-type="mcq" data-answer="1">
+      <p class="q">4. Яка цифра стоїть у розряді десятих у числі 8,129?</p>
+      <div class="options">
+        <button class="option-btn" data-value="8">8</button>
+        <button class="option-btn" data-value="1">1</button>
+        <button class="option-btn" data-value="2">2</button>
+        <button class="option-btn" data-value="9">9</button>
+      </div>
+      <div class="feedback"></div>
+    </div>
+  </section>
+
+  <!-- ISLAND 2 -->
+  <section class="island" id="island-2" data-index="2">
+    <div class="island-header">
+      <div class="kicker">Острів 2 · Порівняння</div>
+      <h2>⚖️ Острів Терезів</h2>
+      <div class="goal">Мета: порівнювати десяткові дроби за розрядами.</div>
+    </div>
+    <div class="theory">
+      Щоб порівняти два десяткові дроби, спершу порівнюємо <b>цілі частини</b>. Якщо вони однакові — порівнюємо цифри після коми зліва направо, розряд за розрядом. Якщо десяткових знаків не вистачає, можна дописати нулі — значення дробу від цього не змінюється (0,5 = 0,50).
+    </div>
+
+    <div class="task" data-type="mcq" data-answer="&gt;">
+      <p class="q">1. Порівняйте: 0,7 … 0,68</p>
+      <div class="options">
+        <button class="option-btn" data-value="&gt;">&gt;</button>
+        <button class="option-btn" data-value="&lt;">&lt;</button>
+        <button class="option-btn" data-value="=">=</button>
+      </div>
+      <div class="feedback"></div>
+    </div>
+
+    <div class="task" data-type="mcq" data-answer="=">
+      <p class="q">2. Порівняйте: 3,4 … 3,40</p>
+      <div class="options">
+        <button class="option-btn" data-value="&gt;">&gt;</button>
+        <button class="option-btn" data-value="&lt;">&lt;</button>
+        <button class="option-btn" data-value="=">=</button>
+      </div>
+      <div class="feedback"></div>
+    </div>
+
+    <div class="task" data-type="mcq" data-answer="&lt;">
+      <p class="q">3. Порівняйте: 0,09 … 0,9</p>
+      <div class="options">
+        <button class="option-btn" data-value="&gt;">&gt;</button>
+        <button class="option-btn" data-value="&lt;">&lt;</button>
+        <button class="option-btn" data-value="=">=</button>
+      </div>
+      <div class="feedback"></div>
+    </div>
+
+    <div class="task" data-type="mcq" data-answer="0.3">
+      <p class="q">4. Яке число найбільше: 0,3;  0,25;  0,052?</p>
+      <div class="options">
+        <button class="option-btn" data-value="0.3">0,3</button>
+        <button class="option-btn" data-value="0.25">0,25</button>
+        <button class="option-btn" data-value="0.052">0,052</button>
+      </div>
+      <div class="feedback"></div>
+    </div>
+  </section>
+
+  <!-- ISLAND 3 -->
+  <section class="island" id="island-3" data-index="3">
+    <div class="island-header">
+      <div class="kicker">Острів 3 · Округлення</div>
+      <h2>🌊 Острів Округлих Скель</h2>
+      <div class="goal">Мета: округлювати десяткові дроби до вказаного розряду.</div>
+    </div>
+    <div class="theory">
+      Щоб округлити число до певного розряду, дивимося на цифру <b>наступного</b> (молодшого) розряду. Якщо це 5, 6, 7, 8 або 9 — попередню цифру збільшуємо на 1. Якщо 0, 1, 2, 3 або 4 — залишаємо без змін. Усі цифри після округленого розряду відкидаємо.
+    </div>
+
+    <div class="task" data-type="input" data-answer="3.5" data-tolerance="0.001">
+      <p class="q">1. Округліть 3,47 до десятих.</p>
+      <div class="answer-row"><input class="answer-field" type="text" inputmode="decimal" placeholder="0,0"><button class="check-btn">Перевірити</button></div>
+      <div class="feedback"></div>
+    </div>
+
+    <div class="task" data-type="input" data-answer="12.35" data-tolerance="0.001">
+      <p class="q">2. Округліть 12,345 до сотих.</p>
+      <details><summary>💡 Підказка</summary><div class="hint-text">Дивимось на тисячні: там цифра 5, тому соті збільшуємо на 1.</div></details>
+      <div class="answer-row"><input class="answer-field" type="text" inputmode="decimal" placeholder="0,00"><button class="check-btn">Перевірити</button></div>
+      <div class="feedback"></div>
+    </div>
+
+    <div class="task" data-type="input" data-answer="0.6" data-tolerance="0.001">
+      <p class="q">3. Округліть 0,596 до десятих.</p>
+      <div class="answer-row"><input class="answer-field" type="text" inputmode="decimal" placeholder="0,0"><button class="check-btn">Перевірити</button></div>
+      <div class="feedback"></div>
+    </div>
+
+    <div class="task" data-type="input" data-answer="159" data-tolerance="0.001">
+      <p class="q">4. Округліть 158,5 до одиниць.</p>
+      <div class="answer-row"><input class="answer-field" type="text" inputmode="decimal" placeholder="ціле число"><button class="check-btn">Перевірити</button></div>
+      <div class="feedback"></div>
+    </div>
+  </section>
+
+  <!-- ISLAND 4 -->
+  <section class="island" id="island-4" data-index="4">
+    <div class="island-header">
+      <div class="kicker">Острів 4 · Додавання і віднімання</div>
+      <h2>🌊 Острів Приливів і Відпливів</h2>
+      <div class="goal">Мета: додавати й віднімати десяткові дроби «стовпчиком».</div>
+    </div>
+    <div class="theory">
+      Щоб додати або відняти десяткові дроби, записуємо їх одне під одним так, щоб <b>коми стояли одна під одною</b> (а отже, й однакові розряди). Далі діємо як із натуральними числами, а в результаті кому ставимо під комами доданків.
+    </div>
+
+    <div class="task" data-type="input" data-answer="6.15" data-tolerance="0.001">
+      <p class="q">1. Обчисліть: 3,45 + 2,7</p>
+      <div class="answer-row"><input class="answer-field" type="text" inputmode="decimal" placeholder="0,00"><button class="check-btn">Перевірити</button></div>
+      <div class="feedback"></div>
+    </div>
+
+    <div class="task" data-type="input" data-answer="5.65" data-tolerance="0.001">
+      <p class="q">2. Обчисліть: 10 − 4,35</p>
+      <div class="answer-row"><input class="answer-field" type="text" inputmode="decimal" placeholder="0,00"><button class="check-btn">Перевірити</button></div>
+      <div class="feedback"></div>
+    </div>
+
+    <div class="task" data-type="input" data-answer="8.08" data-tolerance="0.001">
+      <p class="q">3. Обчисліть: 7,6 + 0,48</p>
+      <div class="answer-row"><input class="answer-field" type="text" inputmode="decimal" placeholder="0,00"><button class="check-btn">Перевірити</button></div>
+      <div class="feedback"></div>
+    </div>
+
+    <div class="task" data-type="input" data-answer="8.75" data-tolerance="0.001">
+      <p class="q">4. У Петра було 15,5 грн. Він витратив 6,75 грн. Скільки грошей залишилось?</p>
+      <div class="answer-row"><input class="answer-field" type="text" inputmode="decimal" placeholder="грн"><button class="check-btn">Перевірити</button></div>
+      <div class="feedback"></div>
+    </div>
+  </section>
+
+  <!-- ISLAND 5 -->
+  <section class="island" id="island-5" data-index="5">
+    <div class="island-header">
+      <div class="kicker">Острів 5 · Множення</div>
+      <h2>✖️ Острів Помножених Скарбів</h2>
+      <div class="goal">Мета: множити десяткові дроби.</div>
+    </div>
+    <div class="theory">
+      Щоб перемножити десяткові дроби, множимо їх як натуральні числа, <b>не звертаючи уваги на коми</b>. Потім у добутку відокремлюємо комою справа стільки цифр, скільки їх було після коми в обох множниках разом.
+    </div>
+
+    <div class="task" data-type="input" data-answer="10" data-tolerance="0.001">
+      <p class="q">1. Обчисліть: 2,5 × 4</p>
+      <div class="answer-row"><input class="answer-field" type="text" inputmode="decimal" placeholder="0"><button class="check-btn">Перевірити</button></div>
+      <div class="feedback"></div>
+    </div>
+
+    <div class="task" data-type="input" data-answer="0.18" data-tolerance="0.001">
+      <p class="q">2. Обчисліть: 0,6 × 0,3</p>
+      <div class="answer-row"><input class="answer-field" type="text" inputmode="decimal" placeholder="0,00"><button class="check-btn">Перевірити</button></div>
+      <div class="feedback"></div>
+    </div>
+
+    <div class="task" data-type="input" data-answer="3" data-tolerance="0.001">
+      <p class="q">3. Обчисліть: 1,2 × 2,5</p>
+      <div class="answer-row"><input class="answer-field" type="text" inputmode="decimal" placeholder="0"><button class="check-btn">Перевірити</button></div>
+      <div class="feedback"></div>
+    </div>
+
+    <div class="task" data-type="input" data-answer="6.25" data-tolerance="0.001">
+      <p class="q">4. Сторона квадрата дорівнює 2,5 см. Знайдіть площу квадрата (см²).</p>
+      <div class="answer-row"><input class="answer-field" type="text" inputmode="decimal" placeholder="см²"><button class="check-btn">Перевірити</button></div>
+      <div class="feedback"></div>
+    </div>
+  </section>
+
+  <!-- ISLAND 6 -->
+  <section class="island" id="island-6" data-index="6">
+    <div class="island-header">
+      <div class="kicker">Острів 6 · Ділення</div>
+      <h2>➗ Острів Поділеної Здобичі</h2>
+      <div class="goal">Мета: ділити десяткові дроби на натуральне число і на десятковий дріб.</div>
+    </div>
+    <div class="theory">
+      Щоб поділити десятковий дріб на натуральне число, ділимо як натуральні числа, а кому в частці ставимо одразу після ділення цілої частини. Щоб поділити на десятковий дріб, переносимо кому в діленому й дільнику вправо на однакову кількість цифр, щоб дільник став натуральним числом.
+    </div>
+
+    <div class="task" data-type="input" data-answer="3.2" data-tolerance="0.001">
+      <p class="q">1. Обчисліть: 6,4 ÷ 2</p>
+      <div class="answer-row"><input class="answer-field" type="text" inputmode="decimal" placeholder="0,0"><button class="check-btn">Перевірити</button></div>
+      <div class="feedback"></div>
+    </div>
+
+    <div class="task" data-type="input" data-answer="42" data-tolerance="0.001">
+      <p class="q">2. Обчисліть: 12,6 ÷ 0,3</p>
+      <div class="answer-row"><input class="answer-field" type="text" inputmode="decimal" placeholder="0"><button class="check-btn">Перевірити</button></div>
+      <div class="feedback"></div>
+    </div>
+
+    <div class="task" data-type="input" data-answer="0.5" data-tolerance="0.001">
+      <p class="q">3. Обчисліть: 0,45 ÷ 0,9</p>
+      <div class="answer-row"><input class="answer-field" type="text" inputmode="decimal" placeholder="0,0"><button class="check-btn">Перевірити</button></div>
+      <div class="feedback"></div>
+    </div>
+
+    <div class="task" data-type="input" data-answer="39" data-tolerance="0.001">
+      <p class="q">4. 15,6 кг яблук розклали в пакети по 0,4 кг. Скільки вийшло пакетів?</p>
+      <div class="answer-row"><input class="answer-field" type="text" inputmode="decimal" placeholder="шт."><button class="check-btn">Перевірити</button></div>
+      <div class="feedback"></div>
+    </div>
+  </section>
+
+  <!-- ISLAND 7 -->
+  <section class="island" id="island-7" data-index="7">
+    <div class="island-header">
+      <div class="kicker">Острів 7 · Відсотки</div>
+      <h2>💯 Берег Відсотків</h2>
+      <div class="goal">Мета: переводити дроби у відсотки та знаходити відсоток від числа.</div>
+    </div>
+    <div class="theory">
+      Відсоток — це сота частина числа (1% = 0,01). Щоб перевести десятковий дріб у відсотки, множимо на 100 (переносимо кому на два розряди вправо). Щоб знайти відсоток від числа, переводимо відсоток у дріб і множимо на число.
+    </div>
+
+    <div class="task" data-type="input" data-answer="35" data-tolerance="0.001">
+      <p class="q">1. Скільки відсотків становить 0,35?</p>
+      <div class="answer-row"><input class="answer-field" type="text" inputmode="decimal" placeholder="число"><span class="unit">%</span><button class="check-btn">Перевірити</button></div>
+      <div class="feedback"></div>
+    </div>
+
+    <div class="task" data-type="input" data-answer="80" data-tolerance="0.001">
+      <p class="q">2. Знайдіть 40% від 200.</p>
+      <div class="answer-row"><input class="answer-field" type="text" inputmode="decimal" placeholder="число"><button class="check-btn">Перевірити</button></div>
+      <div class="feedback"></div>
+    </div>
+
+    <div class="task" data-type="input" data-answer="20" data-tolerance="0.001">
+      <p class="q">3. Скільки відсотків становить 12 від 60?</p>
+      <div class="answer-row"><input class="answer-field" type="text" inputmode="decimal" placeholder="число"><span class="unit">%</span><button class="check-btn">Перевірити</button></div>
+      <div class="feedback"></div>
+    </div>
+
+    <div class="task" data-type="input" data-answer="400" data-tolerance="0.001">
+      <p class="q">4. Товар коштував 500 грн. На нього дали знижку 20%. Яка нова ціна?</p>
+      <div class="answer-row"><input class="answer-field" type="text" inputmode="decimal" placeholder="грн"><button class="check-btn">Перевірити</button></div>
+      <div class="feedback"></div>
+    </div>
+  </section>
+
+  <!-- ISLAND 8 -->
+  <section class="island" id="island-8" data-index="8">
+    <div class="island-header">
+      <div class="kicker">Острів 8 · Фінал</div>
+      <h2>🏆 Іспит Капітана</h2>
+      <div class="goal">Мета: знаходити середнє арифметичне і застосовувати все, чого навчився в подорожі.</div>
+    </div>
+    <div class="theory">
+      Середнє арифметичне кількох чисел — це їхня сума, поділена на кількість доданків. Середнє значення допомагає оцінити типовий результат — наприклад, середній бал чи середню швидкість.
+    </div>
+
+    <div class="task" data-type="input" data-answer="3" data-tolerance="0.001">
+      <p class="q">1. Знайдіть середнє арифметичне чисел 2,4 та 3,6.</p>
+      <div class="answer-row"><input class="answer-field" type="text" inputmode="decimal" placeholder="0"><button class="check-btn">Перевірити</button></div>
+      <div class="feedback"></div>
+    </div>
+
+    <div class="task" data-type="input" data-answer="8" data-tolerance="0.001">
+      <p class="q">2. Учень отримав оцінки 8, 9, 7, 8. Знайдіть середній бал.</p>
+      <div class="answer-row"><input class="answer-field" type="text" inputmode="decimal" placeholder="0"><button class="check-btn">Перевірити</button></div>
+      <div class="feedback"></div>
+    </div>
+
+    <div class="task" data-type="input" data-answer="10" data-tolerance="0.001">
+      <p class="q">3. Обчисліть: (3,6 + 1,4) × 2</p>
+      <div class="answer-row"><input class="answer-field" type="text" inputmode="decimal" placeholder="0"><button class="check-btn">Перевірити</button></div>
+      <div class="feedback"></div>
+    </div>
+
+    <div class="task" data-type="input" data-answer="30" data-tolerance="0.001">
+      <p class="q">4. Скарб капітана: зошит коштує 12,5 грн. На нього діє знижка 20%. Скільки коштуватимуть 3 таких зошити зі знижкою?</p>
+      <details><summary>💡 Підказка</summary><div class="hint-text">Спочатку знайди ціну одного зошита зі знижкою, а тоді помнож на 3.</div></details>
+      <div class="answer-row"><input class="answer-field" type="text" inputmode="decimal" placeholder="грн"><button class="check-btn">Перевірити</button></div>
+      <div class="feedback"></div>
+    </div>
+  </section>
+
+  <section class="treasure" id="treasure">
+    <h2>🗺️ Скарбниця капітана</h2>
+    <div class="rank" id="rank-text">🧭 Юнга — подорож лише починається</div>
+    <p>Твій результат оновлюється автоматично, поки ти розв'язуєш завдання на островах. Розв'яжи всі 32 випробування правильно, щоб отримати звання «Капітан Десяткових морів»!</p>
+  </section>
+
+</main>
+
+<div class="progress-wrap" id="progress-wrap">
+  <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+</div>
+
+<!-- ================= TEACHER VIEW ================= -->
+<main id="teacher-view" hidden>
+
+  <div class="t-section">
+    <h2>📋 Огляд ресурсу</h2>
+    <p>Інтерактивний квест «Острови Десяткових Дробів» охоплює розділ <b>«Десяткові дроби»</b> курсу «Математика. 6 клас» (за підручником О. С. Істер, НУШ). Складається з 8 тем («островів») по 4 завдання — разом 32 завдання з автоматичною перевіркою.</p>
+    <p><span class="pill">Офлайн</span><span class="pill">Один HTML-файл</span><span class="pill">Телефон / планшет / ПК</span><span class="pill">Без реєстрації</span></p>
+    <p>Файл можна відкрити прямо в браузері, розмістити на Google Classroom, Padlet, шкільному сайті або надіслати учням напряму — інтернет потрібен лише один раз, для завантаження шрифтів.</p>
+  </div>
+
+  <div class="t-section">
+    <h2>🗓️ Календарно-тематичний план</h2>
+    <table>
+      <thead><tr><th>№</th><th>Тема (острів)</th><th>Завдань</th><th>Рекомендована форма роботи</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>Десятковий запис дробових чисел</td><td>4</td><td>Фронтальна робота + квест індивідуально</td></tr>
+        <tr><td>2</td><td>Порівняння десяткових дробів</td><td>4</td><td>Робота в парах</td></tr>
+        <tr><td>3</td><td>Округлення чисел</td><td>4</td><td>Самостійна робота</td></tr>
+        <tr><td>4</td><td>Додавання і віднімання</td><td>4</td><td>Індивідуально / домашнє завдання</td></tr>
+        <tr><td>5</td><td>Множення десяткових дробів</td><td>4</td><td>Робота в парах</td></tr>
+        <tr><td>6</td><td>Ділення десяткових дробів</td><td>4</td><td>Самостійна робота</td></tr>
+        <tr><td>7</td><td>Відсоткове відношення. Відсотки</td><td>4</td><td>Фронтальна робота</td></tr>
+        <tr><td>8</td><td>Середнє арифметичне. Підсумок</td><td>4</td><td>Підсумковий контроль / залік</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="t-section">
+    <h2>💡 Методичні рекомендації</h2>
+    <details class="accordion"><summary>Як використати на уроці</summary><div class="acc-body">Виведіть сайт на проєктор чи інтерактивну дошку для фронтального розбору теорії, а тоді дайте учням розв'язати завдання самостійно на власних пристроях — бал у правому верхньому куті одразу показує прогрес.</div></details>
+    <details class="accordion"><summary>Як задати домашнє завдання</summary><div class="acc-body">Надішліть посилання/файл учням і попросіть надіслати скріншот екрана «Скарбниця капітана» з підсумковим результатом.</div></details>
+    <details class="accordion"><summary>Дистанційне навчання</summary><div class="acc-body">Файл повністю автономний і працює без інтернету після відкриття — підходить для учнів зі слабким зв'язком.</div></details>
+    <details class="accordion"><summary>Диференціація</summary><div class="acc-body">Сильніші учні можуть одразу перейти на «Іспит капітана» (острів 8) через мапу навігації вгорі сторінки; учні, яким потрібне повторення, проходять острови по черзі.</div></details>
+  </div>
+
+  <div class="t-section">
+    <h2>🔑 Ключ відповідей</h2>
+    <p>Таблиця формується автоматично з даних сторінки — завжди відповідає завданням, які бачать учні.</p>
+    <div id="answer-key"></div>
+  </div>
+
+  <div class="t-section">
+    <h2>📊 Орієнтовні критерії оцінювання (12-бальна шкала)</h2>
+    <table>
+      <thead><tr><th>Правильних завдань (з 32)</th><th>Рівень</th><th>Бали</th></tr></thead>
+      <tbody>
+        <tr><td>27–32</td><td>Високий</td><td>10–12</td></tr>
+        <tr><td>19–26</td><td>Достатній</td><td>7–9</td></tr>
+        <tr><td>10–18</td><td>Середній</td><td>4–6</td></tr>
+        <tr><td>0–9</td><td>Початковий</td><td>1–3</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+</main>
+
+<footer>
+  Освітній квест «Острови Десяткових Дробів» · Математика, 6 клас<br>
+  Автор: Гливенко Наталія Степанівна, учитель математики Жашківського ліцею №4 Жашківської міської ради Черкаської області
+</footer>
+
+<script>
+  const totalTasks = document.querySelectorAll('.task').length;
+  let score = 0;
+  const scoreBadge = document.getElementById('score-badge');
+  const progressFill = document.getElementById('progress-fill');
+  const rankText = document.getElementById('rank-text');
+
+  function updateRank(){
+    let label;
+    if(score >= 32) label = '🏆 Капітан Десяткових морів — подорож завершено!';
+    else if(score >= 28) label = '⭐ Помічник капітана — майже на фініші';
+    else if(score >= 19) label = '🗺️ Штурман — впевнено тримаєш курс';
+    else if(score >= 10) label = '⚓ Матрос — гарний прогрес';
+    else label = '🧭 Юнга — подорож лише починається';
+    rankText.textContent = label;
+  }
+
+  function addScore(){
+    score++;
+    scoreBadge.textContent = `⭐ ${score} / ${totalTasks}`;
+    progressFill.style.width = Math.round(score/totalTasks*100) + '%';
+    updateRank();
+    if(score === totalTasks){
+      document.getElementById('treasure').scrollIntoView({behavior:'smooth'});
+    }
+  }
+
+  document.querySelectorAll('.task').forEach(task=>{
+    const type = task.dataset.type;
+    const answer = task.dataset.answer;
+    const tolerance = parseFloat(task.dataset.tolerance || '0.001');
+    const feedback = task.querySelector('.feedback');
+    let solved = false;
+
+    if(type === 'mcq'){
+      const buttons = task.querySelectorAll('.option-btn');
+      buttons.forEach(btn=>{
+        btn.addEventListener('click', ()=>{
+          if(solved) return;
+          if(btn.dataset.value === answer){
+            solved = true;
+            btn.classList.add('correct');
+            feedback.textContent = '✅ Так тримати, капітане! +1 бал';
+            feedback.className = 'feedback correct';
+            buttons.forEach(b=>b.disabled = true);
+            addScore();
+          } else {
+            btn.classList.add('wrong');
+            feedback.textContent = '❌ Не зовсім. Спробуй ще раз!';
+            feedback.className = 'feedback wrong';
+            setTimeout(()=>btn.classList.remove('wrong'), 500);
+          }
+        });
+      });
+    } else if(type === 'input'){
+      const input = task.querySelector('.answer-field');
+      const btn = task.querySelector('.check-btn');
+      const submit = ()=>{
+        if(solved) return;
+        const raw = (input.value || '').trim().replace(',', '.');
+        const val = parseFloat(raw);
+        if(!isNaN(val) && Math.abs(val - parseFloat(answer)) <= tolerance){
+          solved = true;
+          feedback.textContent = '✅ Так тримати, капітане! +1 бал';
+          feedback.className = 'feedback correct';
+          input.disabled = true;
+          btn.disabled = true;
+          addScore();
+        } else {
+          feedback.textContent = '❌ Не зовсім. Перевір обчислення і спробуй ще раз!';
+          feedback.className = 'feedback wrong';
+        }
+      };
+      btn.addEventListener('click', submit);
+      input.addEventListener('keydown', e=>{ if(e.key === 'Enter') submit(); });
+    }
+  });
+
+  document.querySelectorAll('.mapnav .node').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      document.getElementById('island-' + btn.dataset.target).scrollIntoView({behavior:'smooth', block:'start'});
+    });
+  });
+
+  // ---- Teacher / student mode toggle ----
+  const modeToggle = document.getElementById('mode-toggle');
+  const teacherView = document.getElementById('teacher-view');
+  const studentHero = document.getElementById('student-view');
+  const mapnav = document.getElementById('mapnav');
+  const mainStudent = document.getElementById('main-student');
+  const progressWrap = document.getElementById('progress-wrap');
+  let answerKeyBuilt = false;
+
+  function buildAnswerKey(){
+    if(answerKeyBuilt) return;
+    answerKeyBuilt = true;
+    const container = document.getElementById('answer-key');
+    const table = document.createElement('table');
+    table.innerHTML = '<thead><tr><th>Острів</th><th>№</th><th>Завдання</th><th>Відповідь</th></tr></thead>';
+    const tbody = document.createElement('tbody');
+    document.querySelectorAll('.island').forEach(island=>{
+      const idx = island.dataset.index;
+      island.querySelectorAll('.task').forEach((task, i)=>{
+        const q = task.querySelector('.q').textContent.replace(/^\d+\.\s*/, '');
+        const ans = task.dataset.answer.replace('&gt;','>').replace('&lt;','<');
+        const tr = document.createElement('tr');
+        tr.innerHTML = `<td>${idx}</td><td>${i+1}</td><td>${q}</td><td><b>${ans}</b></td>`;
+        tbody.appendChild(tr);
+      });
+    });
+    table.appendChild(tbody);
+    container.appendChild(table);
+  }
+
+  modeToggle.addEventListener('click', ()=>{
+    const showingTeacher = !teacherView.hidden;
+    if(showingTeacher){
+      teacherView.hidden = true;
+      studentHero.hidden = false;
+      mapnav.hidden = false;
+      mainStudent.hidden = false;
+      progressWrap.hidden = false;
+      modeToggle.textContent = '👩\u200d🏫 Режим вчителя';
+    } else {
+      buildAnswerKey();
+      teacherView.hidden = false;
+      studentHero.hidden = true;
+      mapnav.hidden = true;
+      mainStudent.hidden = true;
+      progressWrap.hidden = true;
+      modeToggle.textContent = '🧑\u200d🎓 Режим учня';
+    }
+  });
+
+  updateRank();
+</script>
+
+</body>
+</html>
